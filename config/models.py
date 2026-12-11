@@ -39,6 +39,11 @@ class Config(BaseModel):
         json_schema_extra={"required": True},
         description="Auxsol inverter serial number to poll for data via API",
     )
+    AUXSOL_INVERTER_HEALTH_THRESHOLD_HOURS: int = Field(
+        default=1,
+        json_schema_extra={"required": False},
+        description="Hours since the last inverter communication before it is considered unhealthy",
+    )
     SESSION: Session = Field(
         json_schema_extra={"required": False},
         default_factory=Session,

@@ -1,0 +1,36 @@
+meta {
+  name: Get Archive Inverter
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{BASE_URL}}/api/archive/inverter
+  body: json
+  auth: inherit
+}
+
+tests {
+  const response = res.getBody();
+  const status = res.getStatus();
+
+  test("Status code is 200", function () {
+    expect(status).to.equal(200);
+  });
+
+  test("Response has data object", function () {
+    expect(response).to.have.property("data");
+  });
+
+  test("lastResponded exists", function () {
+    expect(response.data).to.have.property("lastResponded");
+  });
+
+  test("status exists", function () {
+    expect(response.data).to.have.property("status");
+  });
+
+  test("thresholdHours exists", function () {
+    expect(response.data).to.have.property("thresholdHours");
+  });
+}

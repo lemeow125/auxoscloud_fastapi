@@ -98,6 +98,8 @@ class Config:
             return fake.random_number(digits=8)
         elif field_name == "AUXSOL_INVERTER_SN":
             return fake.random_letters()
+        elif field_name == "AUXSOL_INVERTER_HEALTH_THRESHOLD_HOURS":
+            return 1
         elif field_name == "SESSION":
             return requests.Session()
 

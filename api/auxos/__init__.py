@@ -1,4 +1,5 @@
 from api.auxos.repo.analytics import Analytics
+from api.auxos.repo.archive import Archive
 from api.auxos.repo.auth import Auth
 from api.auxos.repo.battery import Battery
 from api.auxos.repo.inverter import Inverter
@@ -10,6 +11,7 @@ class AuxsolClient:
         self.CONFIG = Config().get_config()
         self.auth = None
         self.analytics = None
+        self.archive = None
         self.inverters = None
         self.batteries = None
 
@@ -18,6 +20,7 @@ class AuxsolClient:
         self.auth = Auth(self.CONFIG)
         self.auth.login()
         self.analytics = Analytics(self.CONFIG)
+        self.archive = Archive(self.CONFIG)
         self.inverters = Inverter(self.CONFIG)
         self.batteries = Battery(self.CONFIG)
         return self

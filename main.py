@@ -9,6 +9,8 @@ from fastapi_cache.decorator import cache
 from api.auxos import AuxsolClient
 
 cache_ttl = 30
+
+
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     FastAPICache.init(InMemoryBackend(), prefix="fastapi-cache")
@@ -48,7 +50,21 @@ def get_inverter_report():
         with AuxsolClient() as client:
             data = client.analytics.get_inverter_report()
             return {"data": data}
-    except Exception as e: 
+    except Exception as e:
+        raise HTTPException(status_code=500, detail={"error": str(e)})
+
+
+@app.get("/api/archive/inverter")
+@cache(expire=cache_ttl)
+def get_archive_inverter():
+    """
+    Endpoint to get inverter health based on its last communication time
+    """
+    try:
+        with AuxsolClient() as client:
+            data = client.archive.get_inverter_health()
+            return {"data": data}
+    except Exception as e:
         raise HTTPException(status_code=500, detail={"error": str(e)})
 
 
@@ -108,4 +124,3 @@ def set_battery_reserve_soc(body: dict | None = Body(default=None)):
             return {"status": "success", "data": result}
     except Exception as e:
         raise HTTPException(500, detail={"error": str(e)})
-

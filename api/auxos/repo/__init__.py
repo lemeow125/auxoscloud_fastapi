@@ -1,4 +1,4 @@
-__all__ = ["Auth", "Analytics", "Inverter"]
+__all__ = ["Auth", "Analytics", "Archive", "Battery", "Inverter"]
 
 
 class Repo:
