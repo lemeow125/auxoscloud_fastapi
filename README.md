@@ -1,3 +1,5 @@
+[![pipeline success](https://woodpecker.06222001.xyz/api/badges/10/status.svg)](https://woodpecker.06222001.xyz/repos/10)
+
 # Auxos Cloud FastAPI
 
 A simple, barebones API to quickly expose data from your Auxos inverter through a FastAPI interface.
