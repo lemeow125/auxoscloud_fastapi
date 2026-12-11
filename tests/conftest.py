@@ -1,10 +1,4 @@
-"""Test harness: faker-backed real config + HTTP-boundary fake.
-
-The whole production path runs — ``AuxsolClient`` -> ``Config().get_config()``
--> ``auth.login()`` -> repo method. Only ``requests.Session.request`` is
-stubbed, so ``_unwrap``, timezone parsing, payload building and tenacity
-retries are all exercised for real.
-"""
+"""Test harness: real config path, fake HTTP boundary."""
 
 from __future__ import annotations
 
@@ -13,7 +7,7 @@ import requests
 from faker import Faker
 
 from config.models import Config as ConfigModel
-from config.testing import generate_faker_data
+from tests.fakes.config import generate_faker_data
 from tests.fakes.http import FakeSession
 
 

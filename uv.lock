@@ -51,33 +51,41 @@ version = "0.1.0"
 source = { virtual = "." }
 dependencies = [
     { name = "dotenv" },
-    { name = "faker" },
     { name = "fastapi", extra = ["standard"] },
     { name = "fastapi-cache2", extra = ["memcache"] },
-    { name = "isort" },
     { name = "pydantic" },
     { name = "pydantic-extra-types" },
-    { name = "pytest" },
     { name = "requests" },
-    { name = "ruff" },
     { name = "tenacity" },
     { name = "uvicorn" },
+]
+
+[package.dev-dependencies]
+dev = [
+    { name = "faker" },
+    { name = "isort" },
+    { name = "pytest" },
+    { name = "ruff" },
 ]
 
 [package.metadata]
 requires-dist = [
     { name = "dotenv", specifier = ">=0.9.9" },
-    { name = "faker", specifier = ">=40.11.0" },
     { name = "fastapi", extras = ["standard"], specifier = ">=0.135.1" },
     { name = "fastapi-cache2", extras = ["memcache"], specifier = ">=0.2.2" },
-    { name = "isort", specifier = ">=8.0.1" },
     { name = "pydantic", specifier = ">=2.12.5" },
     { name = "pydantic-extra-types", specifier = ">=2.11.1" },
-    { name = "pytest", specifier = ">=9.1.1" },
     { name = "requests", specifier = ">=2.32.5" },
-    { name = "ruff", specifier = ">=0.15.7" },
     { name = "tenacity", specifier = ">=9.1.4" },
     { name = "uvicorn", specifier = ">=0.42.0" },
+]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "faker", specifier = ">=40.11.0" },
+    { name = "isort", specifier = ">=8.0.1" },
+    { name = "pytest", specifier = ">=9.1.1" },
+    { name = "ruff", specifier = ">=0.15.7" },
 ]
 
 [[package]]

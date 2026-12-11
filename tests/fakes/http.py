@@ -1,8 +1,4 @@
-"""HTTP-boundary fakes: a recording Session and a real Response factory.
-
-Only the transport is faked. Real request/response objects are used so the
-production code path (``_unwrap``, ``res.json()``, ``res.text``) runs unmodified.
-"""
+"""HTTP-boundary fakes: recording Session, real Response."""
 
 from __future__ import annotations
 
@@ -36,11 +32,7 @@ def response(body: Any, status_code: int = 200) -> requests.Response:
 
 
 class FakeSession(requests.Session):
-    """Session that records calls and serves canned responses.
-
-    Routes are matched by ``(METHOD, url-substring)``. Any request that does
-    not match a route raises, so tests fail loudly on unexpected traffic.
-    """
+    """Records calls, serves canned responses, raises on unhandled."""
 
     def __init__(self) -> None:
         super().__init__()

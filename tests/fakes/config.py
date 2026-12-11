@@ -1,11 +1,4 @@
-"""
-Placeholder config values for dev/AI reference.
-
-Values only. This module owns no transport fake and no test wiring — the
-HTTP fake lives in tests/fakes/http.py. Config does not import this; it is
-kept beside the model so a human (or an AI) can see realistic example values
-for every field without reading the test suite.
-"""
+"""Seeded fake config values."""
 
 import requests
 from faker import Faker

@@ -8,4 +8,5 @@ static/
 .git/
 .gitignore
 .woodpecker/
+tests/
 **/__pycache__/

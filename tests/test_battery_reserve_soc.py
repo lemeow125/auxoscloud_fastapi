@@ -1,9 +1,4 @@
-"""Blackbox tests for the only hardware-mutating path: set_battery_reserve_soc.
-
-These drive the real entry point end to end: ``AuxsolClient`` builds the config
-via ``Config().get_config()``, logs in, and exposes the repo objects. Only the
-HTTP boundary (``Session.request``) is faked.
-"""
+"""Tests for set_battery_reserve_soc."""
 
 from __future__ import annotations
 
