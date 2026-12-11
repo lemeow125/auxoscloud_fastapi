@@ -25,8 +25,8 @@ class Auth(Repo):
                 timeout=3,
             )
 
-            response = self._unwrap(response)
-            token = response.get("data").get("access_token")
+            body = self._unwrap(response)
+            token = (body.get("data") or {}).get("access_token")
             if token:
                 self.CONFIG.SESSION.headers.update(
                     {
@@ -36,7 +36,7 @@ class Auth(Repo):
                     }
                 )
             else:
-                raise Exception(f"Login Failed: {response.json}")
+                raise Exception(f"Login Failed: {body}")
         except Exception as e:
             logger.error(e)
             raise
