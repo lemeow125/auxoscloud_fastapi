@@ -14,7 +14,6 @@ from faker import Faker
 
 from config.models import Config as ConfigModel
 from config.testing import generate_faker_data
-
 from tests.fakes.http import FakeSession
 
 
