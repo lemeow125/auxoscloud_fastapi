@@ -1,5 +1,5 @@
 import logging
-from datetime import datetime, timedelta, timezone, tzinfo
+from datetime import datetime, timedelta, timezone
 
 from tenacity import retry, stop_after_attempt, wait_fixed
 
@@ -45,15 +45,3 @@ class Archive(Repo):
             ),
             "thresholdHours": threshold_hours,
         }
-
-    @staticmethod
-    def _parse_timezone(value: str | None) -> tzinfo:
-        if not value:
-            return timezone.utc
-
-        try:
-            parsed = datetime.fromisoformat(f"2000-01-01T00:00:00{value}")
-        except (TypeError, ValueError) as e:
-            raise ValueError(f"Malformed timeZone: {value}") from e
-
-        return parsed.tzinfo or timezone.utc

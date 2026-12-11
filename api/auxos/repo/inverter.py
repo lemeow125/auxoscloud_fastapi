@@ -1,6 +1,6 @@
 import logging
 import uuid
-from datetime import datetime, timedelta, timezone
+from datetime import datetime
 
 from tenacity import retry, stop_after_attempt, wait_fixed
 
@@ -19,6 +19,22 @@ class Inverter(Repo):
             response = self.CONFIG.SESSION.get(url, timeout=3)
             self._validate(response)
             return response.json().get("data")
+        except Exception as e:
+            logger.error(e)
+            raise
+
+    @retry(stop=stop_after_attempt(10), wait=wait_fixed(1), reraise=True)
+    def get_inverter_timezone(self):
+        """Read the inverter timezone from the archive response."""
+        url = f"{self.CONFIG.AUXSOL_BASE_URL}/archive/inverter/findInverterBySnForView/{self.CONFIG.AUXSOL_INVERTER_SN}"
+        try:
+            response = self.CONFIG.SESSION.get(url, timeout=3)
+            self._validate(response)
+            data = response.json().get("data") or {}
+            time_zone = data.get("timeZone")
+            if not time_zone:
+                raise ValueError("timeZone is missing from inverter archive response")
+            return self._parse_timezone(time_zone)
         except Exception as e:
             logger.error(e)
             raise
@@ -54,6 +70,7 @@ class Inverter(Repo):
             "paramType": param_type,
             "sn": sn,
         }
+
         response = self.CONFIG.SESSION.get(url, params=params, timeout=10)
         self._validate(response)
         data = response.json().get("data", {})
@@ -61,6 +78,12 @@ class Inverter(Repo):
             if param.get("dataItemName") == parameter_name:
                 return param
         raise ValueError(f"Parameter '{parameter_name}' not found for inverter {sn}")
+
+    @staticmethod
+    def _format_param_last_time(value: datetime) -> str:
+        value = value.replace(microsecond=0)
+        iso_value = value.isoformat(sep=" ")
+        return f"{iso_value[:19]} ({iso_value[19:]})"
 
     @retry(stop=stop_after_attempt(10), wait=wait_fixed(1), reraise=True)
     def set_battery_reserve_soc(self, value: int):
@@ -72,8 +95,8 @@ class Inverter(Repo):
 
         param = param_def.copy()
         param["dataItemValue"] = str(value)
-        param["paramLastTime"] = datetime.now(timezone(timedelta(hours=8))).strftime(
-            "%Y-%m-%d %H:%M:%S (+08:00)"
+        param["paramLastTime"] = self._format_param_last_time(
+            datetime.now(self.get_inverter_timezone())
         )
 
         payload = {
