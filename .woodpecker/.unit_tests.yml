@@ -1,0 +1,19 @@
+labels:
+  platform: linux/amd64
+
+steps:
+  - name: run unit tests
+    image: astral/uv:python3.13-trixie-slim
+    commands:
+      - uv sync --frozen --cache-dir /.cache/uv --link-mode=copy
+      - export PATH=".venv/bin:$PATH"
+      - pytest -q
+    volumes:
+      - /tmp/.uv:/.cache/uv
+
+when:
+  - branch: master
+    event:
+      - push
+      - manual
+      - pull_request

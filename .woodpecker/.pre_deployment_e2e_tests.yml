@@ -1,12 +1,12 @@
 steps:
-  - name: run pre-deployment tests
+  - name: run pre-deployment e2e tests
     image: node:23-alpine
     commands:
       - npm install -g @usebruno/cli --cache /tmp/.npm --prefer-offline
       - apk add curl
       - curl --retry 60 --retry-connrefused --retry-delay 5 --fail --no-progress-meter http://api:8000/ >/dev/null
       - cd .bruno
-      - bru run --env docker
+      - bru run automated --env docker
     volumes:
       - /tmp/.npm:/tmp/.npm
       - /var/cache/apk:/etc/apk/cache

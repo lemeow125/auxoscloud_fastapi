@@ -40,6 +40,6 @@ when:
       - manual
 
 depends_on:
-  - pre_deployment_tests
+  - pre_deployment_e2e_tests
 
 skip_clone: true

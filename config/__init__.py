@@ -4,7 +4,6 @@ Common service functions and classes imported elsewhere.
 """
 
 import os
-import sys
 from typing import Optional
 
 from dotenv import find_dotenv, load_dotenv
@@ -29,16 +28,9 @@ class Config:
 
         self.prefix = prefix.upper()
 
-        # Check if run by Pytest
-        if "pytest" in sys.modules:
-            # Generate test config (lazy import keeps prod import path clean)
-            from .testing import generate_faker_data
-            for field_name, field_info in ConfigModel.model_fields.items():
-                setattr(self, field_name, generate_faker_data(field_name, field_info))
-        else:
-            # Use real config
-            for field in ConfigModel.model_fields.items():
-                setattr(self, field[0], self.set_env_var(field))
+        # Single, real path: env vars -> model validation. No test-owned fakes.
+        for field in ConfigModel.model_fields.items():
+            setattr(self, field[0], self.set_env_var(field))
 
     def set_env_var(self, field: tuple):
         """
@@ -75,4 +67,3 @@ class Config:
             ConfigModel: The config model instance.
         """
         return ConfigModel(**self.__dict__)
-
