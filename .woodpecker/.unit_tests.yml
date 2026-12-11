@@ -7,7 +7,7 @@ steps:
     commands:
       - uv sync --frozen --cache-dir /.cache/uv --link-mode=copy
       - export PATH=".venv/bin:$PATH"
-      - pytest -q
+      - pytest -v --tb=short --color=yes
     volumes:
       - /tmp/.uv:/.cache/uv
 
