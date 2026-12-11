@@ -17,8 +17,7 @@ class Archive(Repo):
         url = f"{self.CONFIG.AUXSOL_BASE_URL}/archive/inverter/findInverterBySnForView/{sn}"
         try:
             response = self.CONFIG.SESSION.get(url, timeout=3)
-            self._validate(response)
-            return response.json().get("data")
+            return self._unwrap(response).get("data")
         except Exception as e:
             logger.error(e)
             raise

@@ -25,8 +25,7 @@ class Auth(Repo):
                 timeout=3,
             )
 
-            self._validate(response)
-            response = response.json()
+            response = self._unwrap(response)
             token = response.get("data").get("access_token")
             if token:
                 self.CONFIG.SESSION.headers.update(

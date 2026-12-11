@@ -15,8 +15,7 @@ class Analytics(Repo):
         url = f"{self.CONFIG.AUXSOL_BASE_URL}/analysis/plantReport/queryPlantCurrentDataAll?plantId={self.CONFIG.AUXSOL_INVERTER_ID}"
         try:
             response = self.CONFIG.SESSION.get(url, timeout=3)
-            self._validate(response)
-            return response.json().get("data")
+            return self._unwrap(response).get("data")
         except Exception as e:
             logger.error(e)
             raise
@@ -26,8 +25,7 @@ class Analytics(Repo):
         url = f"{self.CONFIG.AUXSOL_BASE_URL}/analysis/inverterReport/findInverterRealTimeInfoBySnV1?sn={self.CONFIG.AUXSOL_INVERTER_SN}"
         try:
             response = self.CONFIG.SESSION.get(url, timeout=3)
-            self._validate(response)
-            return response.json().get("data")
+            return self._unwrap(response).get("data")
         except Exception as e:
             logger.error(e)
             raise

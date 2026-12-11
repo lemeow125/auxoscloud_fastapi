@@ -9,10 +9,12 @@ class Repo:
     def __init__(self, CONFIG):
         self.CONFIG = CONFIG
 
-    def _validate(self, res):
-        """Raise with the upstream body unless the envelope says success."""
-        if res.status_code >= 400 or res.json().get("code") != "AWX-0000":
+    def _unwrap(self, res) -> dict:
+        """Validate the response envelope and return its parsed body."""
+        body = res.json() if res.status_code < 400 else None
+        if body is None or body.get("code") != "AWX-0000":
             raise Exception(res.text)
+        return body
 
     @staticmethod
     def _parse_timezone(value: str | None) -> tzinfo:

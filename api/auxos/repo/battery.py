@@ -15,8 +15,7 @@ class Battery(Repo):
         url = f"{self.CONFIG.AUXSOL_BASE_URL}/analysis/inverterReport/findInverterRealTimeInfoBySnV1?sn={self.CONFIG.AUXSOL_INVERTER_SN}"
         try:
             response = self.CONFIG.SESSION.get(url, timeout=3)
-            self._validate(response)
-            return response.json().get("data").get("batteryData")
+            return self._unwrap(response).get("data").get("batteryData")
         except Exception as e:
             logger.error(e)
             raise
