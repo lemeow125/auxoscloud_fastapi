@@ -20,5 +20,6 @@ dev = [
     "faker>=40.11.0",
     "isort>=8.0.1",
     "pytest>=9.1.1",
+    "responses>=0.26.3",
     "ruff>=0.15.7",
 ]

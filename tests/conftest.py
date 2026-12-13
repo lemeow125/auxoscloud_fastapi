@@ -1,14 +1,24 @@
-"""Test harness: real config path, fake HTTP boundary."""
+"""Test harness: real config path, fake HTTP boundary.
+
+Two seams are faked and nothing else:
+
+* ``fake_env`` reroutes ``os.getenv`` so the real ``Config``/pydantic path runs
+  with seeded values.
+* ``mock_http`` is a started ``responses.RequestsMock``; it intercepts at
+  ``requests.adapters.HTTPAdapter.send`` so the real ``Session``, ``Repo`` and
+  retry logic all run.
+
+Helpers for building/inspecting the fake live in ``tests/fakes/helpers.py``.
+"""
 
 from __future__ import annotations
 
 import pytest
-import requests
+import responses
 from faker import Faker
 
 from config.models import Config as ConfigModel
 from tests.fakes.config import generate_faker_data
-from tests.fakes.http import FakeSession
 
 
 @pytest.fixture
@@ -28,8 +38,7 @@ def fake_env(monkeypatch):
 
 
 @pytest.fixture
-def http(monkeypatch):
-    """Fake the HTTP boundary: every ``Session.request`` call is recorded."""
-    fake = FakeSession()
-    monkeypatch.setattr(requests.Session, "request", fake.request)
-    return fake
+def mock_http():
+    """Fake the HTTP transport via ``responses``; real ``requests`` still runs."""
+    with responses.RequestsMock(assert_all_requests_are_fired=False) as mock:
+        yield mock
