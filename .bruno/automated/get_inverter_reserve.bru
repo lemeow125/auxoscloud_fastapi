@@ -1,0 +1,24 @@
+meta {
+  name: Get Battery Reserve SOC
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{BASE_URL}}/api/inverter/battery-reserve-soc
+  body: none
+  auth: inherit
+}
+
+tests {
+  const response = res.getBody();
+  const status = res.getStatus();
+
+  test("Status code is 200", function () {
+    expect(status).to.equal(200);
+  });
+
+  test("Response has a numeric value", function () {
+    expect(response.data.value).to.be.a("number");
+  });
+}

@@ -2,9 +2,11 @@ __all__ = ["Auth", "Analytics", "Archive", "Battery", "Inverter"]
 
 from datetime import datetime, timezone, tzinfo
 
+from tenacity import retry, stop_after_attempt, wait_fixed
+
 
 class Repo:
-    """Base repo"""
+    """Base repo: shared mechanics for talking to the Auxsol API."""
 
     def __init__(self, CONFIG):
         self.CONFIG = CONFIG
@@ -27,3 +29,49 @@ class Repo:
             raise ValueError(f"Malformed timeZone: {value}") from e
 
         return parsed.tzinfo or timezone.utc
+
+    @staticmethod
+    def _coerce_number(value):
+        """Best-effort numeric parse; leaves non-numeric values untouched."""
+        try:
+            number = float(value)
+        except (TypeError, ValueError):
+            return value
+        return int(number) if number.is_integer() else number
+
+    @staticmethod
+    def _format_api_datetime(value: datetime) -> str:
+        """Render a datetime the way the API wants it: 2026-12-13 18:16:28 (+08:00)."""
+        value = value.replace(microsecond=0)
+        iso_value = value.isoformat(sep=" ")
+        return f"{iso_value[:19]} ({iso_value[19:]})"
+
+    @retry(stop=stop_after_attempt(10), wait=wait_fixed(1), reraise=True)
+    def _get_parameter_metadata(
+        self, parameter_name: str, parent_id: str, param_type: str = "readset"
+    ):
+        """
+        Fetch a single parameter from the inverter parameter menu.
+
+        ``parameterParentId`` selects a menu group, but the response nests
+        several groups side by side (e.g. "500" and "559") and the requested
+        parent is not reliably honoured, so every group is scanned.
+
+        The live value is surfaced in ``defaultValue``: ``dataItemValue`` comes
+        back null even when a value has been set.
+        """
+        sn = self.CONFIG.AUXSOL_INVERTER_SN
+        url = f"{self.CONFIG.AUXSOL_BASE_URL}/analysis/inverterParam/queryParameterDataMeun"
+        params = {
+            "parameterParentId": parent_id,
+            "paramType": param_type,
+            "sn": sn,
+        }
+
+        response = self.CONFIG.SESSION.get(url, params=params, timeout=10)
+        data = self._unwrap(response).get("data", {})
+        for group in data.values():
+            for param in group or []:
+                if param.get("dataItemName") == parameter_name:
+                    return param
+        raise ValueError(f"Parameter '{parameter_name}' not found for inverter {sn}")

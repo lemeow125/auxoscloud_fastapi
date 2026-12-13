@@ -8,6 +8,9 @@ from . import Repo
 
 logger = logging.getLogger(__name__)
 
+# Menu group holding the battery settings parameters.
+BATTERY_PARAM_GROUP = "500"
+
 
 class Inverter(Repo):
     """Inverter Actions"""
@@ -49,49 +52,33 @@ class Inverter(Repo):
             raise
 
     @retry(stop=stop_after_attempt(10), wait=wait_fixed(1), reraise=True)
-    def get_parameter_metadata(
-        self, parameter_name: str, parent_id: str = "400", param_type: str = "readset"
-    ):
-        """
-        Fetch parameter metadata (definition + optional current value).
+    def get_battery_reserve_soc(self):
+        """Read the current Battery Reserve SOC."""
+        param = self._get_parameter_metadata(
+            "Battery Reserve SOC", parent_id=BATTERY_PARAM_GROUP
+        )
 
-        :param parameter_name: Display name of the parameter (e.g., "Battery Reserve SOC")
-        :param parent_id: Parameter group ID (default "400")
-        :param param_type: "readset" for definition template, "read" for live values
-        :return: The parameter dictionary as returned by the API
-        """
-        sn = self.CONFIG.AUXSOL_INVERTER_SN
-        url = f"{self.CONFIG.AUXSOL_BASE_URL}/analysis/inverterParam/queryParameterDataMeun"
-        params = {
-            "parameterParentId": parent_id,
-            "paramType": param_type,
-            "sn": sn,
+        raw_value = param.get("dataItemValue")
+        if raw_value in (None, ""):
+            raw_value = param.get("defaultValue")
+        if raw_value in (None, ""):
+            raise ValueError("Battery Reserve SOC has no readable value")
+
+        return {
+            "value": self._coerce_number(raw_value),
+            "lastSetAt": param.get("paramLastTime"),
         }
-
-        response = self.CONFIG.SESSION.get(url, params=params, timeout=10)
-        data = self._unwrap(response).get("data", {})
-        for param in data.get(parent_id, []):
-            if param.get("dataItemName") == parameter_name:
-                return param
-        raise ValueError(f"Parameter '{parameter_name}' not found for inverter {sn}")
-
-    @staticmethod
-    def _format_param_last_time(value: datetime) -> str:
-        value = value.replace(microsecond=0)
-        iso_value = value.isoformat(sep=" ")
-        return f"{iso_value[:19]} ({iso_value[19:]})"
 
     @retry(stop=stop_after_attempt(10), wait=wait_fixed(1), reraise=True)
     def set_battery_reserve_soc(self, value: int):
         """Set Battery Reserve SOC using live metadata."""
-        # Fetch the definition template (without a live value)
-        param_def = self.get_parameter_metadata(
-            "Battery Reserve SOC", param_type="readset"
+        param_def = self._get_parameter_metadata(
+            "Battery Reserve SOC", parent_id=BATTERY_PARAM_GROUP
         )
 
         param = param_def.copy()
         param["dataItemValue"] = str(value)
-        param["paramLastTime"] = self._format_param_last_time(
+        param["paramLastTime"] = self._format_api_datetime(
             datetime.now(self.get_inverter_timezone())
         )
 

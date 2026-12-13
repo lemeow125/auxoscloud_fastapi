@@ -110,6 +110,22 @@ def get_battery():
         raise HTTPException(status_code=500, detail={"error": str(e)})
 
 
+@app.get("/api/inverter/battery-reserve-soc")
+def get_battery_reserve_soc():
+    """
+    Endpoint to read the current battery reserve SOC
+
+    Uncached: read issued right after a write must not serve
+    the pre-write value for the cache TTL.
+    """
+    try:
+        with AuxsolClient() as client:
+            data = client.inverters.get_battery_reserve_soc()
+            return {"data": data}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail={"error": str(e)})
+
+
 @app.post("/api/inverter/set-battery-reserve-soc")
 def set_battery_reserve_soc(body: dict | None = Body(default=None)):
     value = (body or {}).get("value")

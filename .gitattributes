@@ -1,0 +1,4 @@
+# Normalize all text files to LF in the repository *and* the working tree.
+# The repo already stores LF; this pins it so no editor, tool, or OS can
+# reintroduce CRLF and desync the working tree from the index.
+* text=auto eol=lf
