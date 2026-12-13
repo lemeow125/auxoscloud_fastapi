@@ -1,9 +1,16 @@
 import logging
 
-from tenacity import retry, stop_after_attempt, wait_fixed
+from tenacity import (
+    retry,
+    retry_if_exception_type,
+    stop_after_attempt,
+    stop_after_delay,
+    wait_exponential,
+)
 
 from . import Repo
 from .endpoints import Endpoint
+from .errors import RETRYABLE
 
 logger = logging.getLogger(__name__)
 
@@ -11,7 +18,12 @@ logger = logging.getLogger(__name__)
 class Analytics(Repo):
     """Analytics Actions"""
 
-    @retry(stop=stop_after_attempt(3), wait=wait_fixed(1), reraise=True)
+    @retry(
+        stop=stop_after_attempt(5) | stop_after_delay(30),
+        wait=wait_exponential(multiplier=1, min=1),
+        retry=retry_if_exception_type(RETRYABLE),
+        reraise=True,
+    )
     def get_analytics(self):
         try:
             response = self._request(
@@ -25,7 +37,12 @@ class Analytics(Repo):
             logger.error(e)
             raise
 
-    @retry(stop=stop_after_attempt(10), wait=wait_fixed(1), reraise=True)
+    @retry(
+        stop=stop_after_attempt(5) | stop_after_delay(30),
+        wait=wait_exponential(multiplier=1, min=1),
+        retry=retry_if_exception_type(RETRYABLE),
+        reraise=True,
+    )
     def get_inverter_report(self):
         try:
             response = self._request(

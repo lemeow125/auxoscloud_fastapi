@@ -99,8 +99,8 @@ def test_retry_causes_duplicate_writes(fake_env, mock_http):
 
 
 def test_server_error_raises_after_retry_budget(fake_env, mock_http, monkeypatch):
-    """AWX-500 on the write raises after the 10-attempt safety net."""
-    # Keep the 10 real attempts; stub only the 1s waits so the suite stays fast.
+    """AWX-500 on the write raises after the retry budget."""
+    # Keep the real attempts; stub only the waits so the suite stays fast.
     monkeypatch.setattr("time.sleep", lambda *_: None)
 
     attempts = {"n": 0}

@@ -104,7 +104,7 @@ def test_missing_value_raises_instead_of_returning_a_default(
     fake_env, mock_http, monkeypatch
 ):
     """No value at all is an error, never a silently fabricated number."""
-    # Keep the 10 real attempts; stub only the 1s waits so the suite stays fast.
+    # Keep the real attempts; stub only the waits so the suite stays fast.
     monkeypatch.setattr("time.sleep", lambda *_: None)
     wire_routes(mock_http, {"500": [battery_param(defaultValue=None)]})
 

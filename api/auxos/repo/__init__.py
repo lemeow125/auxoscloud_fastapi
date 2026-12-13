@@ -1,10 +1,19 @@
-__all__ = ["Auth", "Analytics", "Archive", "Battery", "Inverter", "Endpoint"]
+__all__ = [
+    "Auth",
+    "Analytics",
+    "Archive",
+    "Battery",
+    "Inverter",
+    "Endpoint",
+    "AuxsolError",
+    "AuxsolTransientError",
+    "AuxsolClientError",
+]
 
 from datetime import datetime, timezone, tzinfo
 
-from tenacity import retry, stop_after_attempt, wait_fixed
-
 from .endpoints import Endpoint
+from .errors import AuxsolClientError, AuxsolError, AuxsolTransientError
 
 
 class Repo:
@@ -20,10 +29,21 @@ class Repo:
         return self.CONFIG.SESSION.request(method, url, **kwargs)
 
     def _unwrap(self, res) -> dict:
-        """Validate the response envelope and return its parsed body."""
+        """Validate the response envelope and return its parsed body.
+
+        Raises a typed error so the retry policy can tell transient
+        (server/network) failures from permanent (auth/client) ones.
+        """
+        if res.status_code >= 500:
+            raise AuxsolTransientError(res.text)
         body = res.json() if res.status_code < 400 else None
-        if body is None or body.get("code") != "AWX-0000":
-            raise Exception(res.text)
+        if body is None:
+            raise AuxsolClientError(res.text)
+        code = body.get("code")
+        if code != "AWX-0000":
+            if code == "AWX-500":
+                raise AuxsolTransientError(res.text)
+            raise AuxsolClientError(res.text)
         return body
 
     @staticmethod
@@ -54,7 +74,6 @@ class Repo:
         iso_value = value.isoformat(sep=" ")
         return f"{iso_value[:19]} ({iso_value[19:]})"
 
-    @retry(stop=stop_after_attempt(10), wait=wait_fixed(1), reraise=True)
     def _get_parameter_metadata(
         self, parameter_name: str, parent_id: str, param_type: str = "readset"
     ):
@@ -84,3 +103,4 @@ class Repo:
                 if param.get("dataItemName") == parameter_name:
                     return param
         raise ValueError(f"Parameter '{parameter_name}' not found for inverter {sn}")
+

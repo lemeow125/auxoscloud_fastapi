@@ -2,10 +2,17 @@ import logging
 import uuid
 from datetime import datetime
 
-from tenacity import retry, stop_after_attempt, wait_fixed
+from tenacity import (
+    retry,
+    retry_if_exception_type,
+    stop_after_attempt,
+    stop_after_delay,
+    wait_exponential,
+)
 
 from . import Repo
 from .endpoints import Endpoint
+from .errors import RETRYABLE
 
 logger = logging.getLogger(__name__)
 
@@ -16,7 +23,12 @@ BATTERY_PARAM_GROUP = "500"
 class Inverter(Repo):
     """Inverter Actions"""
 
-    @retry(stop=stop_after_attempt(10), wait=wait_fixed(1), reraise=True)
+    @retry(
+        stop=stop_after_attempt(5) | stop_after_delay(30),
+        wait=wait_exponential(multiplier=1, min=1),
+        retry=retry_if_exception_type(RETRYABLE),
+        reraise=True,
+    )
     def get_inverter(self):
         try:
             response = self._request(
@@ -30,7 +42,6 @@ class Inverter(Repo):
             logger.error(e)
             raise
 
-    @retry(stop=stop_after_attempt(10), wait=wait_fixed(1), reraise=True)
     def get_inverter_timezone(self):
         """Read the inverter timezone from the archive response."""
         try:
@@ -50,7 +61,12 @@ class Inverter(Repo):
             raise
 
     # Broken right now Auxsol-side
-    @retry(stop=stop_after_attempt(10), wait=wait_fixed(1), reraise=True)
+    @retry(
+        stop=stop_after_attempt(5) | stop_after_delay(30),
+        wait=wait_exponential(multiplier=1, min=1),
+        retry=retry_if_exception_type(RETRYABLE),
+        reraise=True,
+    )
     def get_inverter_details(self):
         try:
             response = self._request(
@@ -64,7 +80,12 @@ class Inverter(Repo):
             logger.error(e)
             raise
 
-    @retry(stop=stop_after_attempt(10), wait=wait_fixed(1), reraise=True)
+    @retry(
+        stop=stop_after_attempt(5) | stop_after_delay(30),
+        wait=wait_exponential(multiplier=1, min=1),
+        retry=retry_if_exception_type(RETRYABLE),
+        reraise=True,
+    )
     def get_battery_reserve_soc(self):
         """Read the current Battery Reserve SOC."""
         param = self._get_parameter_metadata(
@@ -82,7 +103,12 @@ class Inverter(Repo):
             "lastSetAt": param.get("paramLastTime"),
         }
 
-    @retry(stop=stop_after_attempt(10), wait=wait_fixed(1), reraise=True)
+    @retry(
+        stop=stop_after_attempt(10) | stop_after_delay(30),
+        wait=wait_exponential(multiplier=1, min=1),
+        retry=retry_if_exception_type(RETRYABLE),
+        reraise=True,
+    )
     def set_battery_reserve_soc(self, value: int):
         """Set Battery Reserve SOC using live metadata."""
         param_def = self._get_parameter_metadata(
@@ -106,3 +132,4 @@ class Inverter(Repo):
             "PUT", Endpoint.PARAMETER_SEND, json=payload, timeout=10
         )
         return self._unwrap(response)
+
