@@ -10,7 +10,8 @@ import responses
 
 from api.auxos import AuxsolClient
 from api.auxos.repo.endpoints import Endpoint
-from tests.fakes.helpers import calls_of, json_body, json_response, ok, url_matcher
+from tests.fakes.helpers import (calls_of, json_body, json_response, ok,
+                                 url_matcher)
 
 
 def wire_routes(mock_http, *, send=None):
