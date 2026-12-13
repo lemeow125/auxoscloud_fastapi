@@ -3,6 +3,7 @@ import logging
 from tenacity import retry, stop_after_attempt, wait_fixed
 
 from . import Repo
+from .endpoints import Endpoint
 
 logger = logging.getLogger(__name__)
 
@@ -13,10 +14,9 @@ class Auth(Repo):
     @retry(stop=stop_after_attempt(3), wait=wait_fixed(1), reraise=True)
     def login(self):
         try:
-            url = f"{self.CONFIG.AUXSOL_BASE_URL}/auth/login"
-
-            response = self.CONFIG.SESSION.post(
-                url,
+            response = self._request(
+                "POST",
+                Endpoint.LOGIN,
                 json={
                     "account": self.CONFIG.AUXSOL_AUTH_USER,
                     "password": self.CONFIG.AUXSOL_AUTH_PASSWORD,

@@ -5,6 +5,7 @@ from datetime import datetime
 from tenacity import retry, stop_after_attempt, wait_fixed
 
 from . import Repo
+from .endpoints import Endpoint
 
 logger = logging.getLogger(__name__)
 
@@ -17,9 +18,13 @@ class Inverter(Repo):
 
     @retry(stop=stop_after_attempt(10), wait=wait_fixed(1), reraise=True)
     def get_inverter(self):
-        url = f"{self.CONFIG.AUXSOL_BASE_URL}/archive/inverter/getPlantByInverterSN/{self.CONFIG.AUXSOL_INVERTER_SN}"
         try:
-            response = self.CONFIG.SESSION.get(url, timeout=3)
+            response = self._request(
+                "GET",
+                Endpoint.INVERTER_BY_PLANT_SN,
+                {"sn": self.CONFIG.AUXSOL_INVERTER_SN},
+                timeout=3,
+            )
             return self._unwrap(response).get("data")
         except Exception as e:
             logger.error(e)
@@ -28,9 +33,13 @@ class Inverter(Repo):
     @retry(stop=stop_after_attempt(10), wait=wait_fixed(1), reraise=True)
     def get_inverter_timezone(self):
         """Read the inverter timezone from the archive response."""
-        url = f"{self.CONFIG.AUXSOL_BASE_URL}/archive/inverter/findInverterBySnForView/{self.CONFIG.AUXSOL_INVERTER_SN}"
         try:
-            response = self.CONFIG.SESSION.get(url, timeout=3)
+            response = self._request(
+                "GET",
+                Endpoint.INVERTER_BY_SN,
+                {"sn": self.CONFIG.AUXSOL_INVERTER_SN},
+                timeout=3,
+            )
             data = self._unwrap(response).get("data") or {}
             time_zone = data.get("timeZone")
             if not time_zone:
@@ -43,9 +52,13 @@ class Inverter(Repo):
     # Broken right now Auxsol-side
     @retry(stop=stop_after_attempt(10), wait=wait_fixed(1), reraise=True)
     def get_inverter_details(self):
-        url = f"{self.CONFIG.AUXSOL_BASE_URL}/archive/plant/findPlantDetail/{self.CONFIG.AUXSOL_INVERTER_SN}"
         try:
-            response = self.CONFIG.SESSION.get(url, timeout=3)
+            response = self._request(
+                "GET",
+                Endpoint.PLANT_DETAIL,
+                {"sn": self.CONFIG.AUXSOL_INVERTER_SN},
+                timeout=3,
+            )
             return self._unwrap(response).get("data")
         except Exception as e:
             logger.error(e)
@@ -89,6 +102,7 @@ class Inverter(Repo):
             "parameterDataNew": [param],
         }
 
-        url = f"{self.CONFIG.AUXSOL_BASE_URL}/analysis/inverterParam/parameterSendV1"
-        response = self.CONFIG.SESSION.put(url, json=payload, timeout=10)
+        response = self._request(
+            "PUT", Endpoint.PARAMETER_SEND, json=payload, timeout=10
+        )
         return self._unwrap(response)

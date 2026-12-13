@@ -8,25 +8,21 @@ import pytest
 import requests
 
 from api.auxos import AuxsolClient
-from tests.fakes.http import response
-
-AUTH_PATH = "/auth/login"
-METADATA_PATH = "/analysis/inverterParam/queryParameterDataMeun"
-TIMEZONE_PATH = "/archive/inverter/findInverterBySnForView"
-SEND_PATH = "/analysis/inverterParam/parameterSendV1"
+from api.auxos.repo.endpoints import Endpoint
+from tests.fakes.http import path_prefix, response
 
 
 def _wire(http, *, send=None):
     http.add(
         "POST",
-        AUTH_PATH,
+        Endpoint.LOGIN,
         lambda **_: response(
             {"code": "AWX-0000", "data": {"access_token": "fake-token"}}
         ),
     )
     http.add(
         "GET",
-        METADATA_PATH,
+        Endpoint.PARAMETER_METADATA,
         lambda **_: response(
             {
                 "code": "AWX-0000",
@@ -44,12 +40,12 @@ def _wire(http, *, send=None):
     )
     http.add(
         "GET",
-        TIMEZONE_PATH,
+        path_prefix(Endpoint.INVERTER_BY_SN),
         lambda **_: response({"code": "AWX-0000", "data": {"timeZone": "+08:00"}}),
     )
     http.add(
         "PUT",
-        SEND_PATH,
+        Endpoint.PARAMETER_SEND,
         send or (lambda **_: response({"code": "AWX-0000", "data": {"ok": True}})),
     )
 

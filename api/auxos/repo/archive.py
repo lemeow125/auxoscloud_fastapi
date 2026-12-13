@@ -4,6 +4,7 @@ from datetime import datetime, timedelta, timezone
 from tenacity import retry, stop_after_attempt, wait_fixed
 
 from . import Repo
+from .endpoints import Endpoint
 
 logger = logging.getLogger(__name__)
 
@@ -14,9 +15,10 @@ class Archive(Repo):
     @retry(stop=stop_after_attempt(10), wait=wait_fixed(1), reraise=True)
     def find_inverter_by_sn_for_view(self, sn: str | None = None):
         sn = sn or self.CONFIG.AUXSOL_INVERTER_SN
-        url = f"{self.CONFIG.AUXSOL_BASE_URL}/archive/inverter/findInverterBySnForView/{sn}"
         try:
-            response = self.CONFIG.SESSION.get(url, timeout=3)
+            response = self._request(
+                "GET", Endpoint.INVERTER_BY_SN, {"sn": sn}, timeout=3
+            )
             return self._unwrap(response).get("data")
         except Exception as e:
             logger.error(e)

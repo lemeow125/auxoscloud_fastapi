@@ -31,6 +31,11 @@ def response(body: Any, status_code: int = 200) -> requests.Response:
     return resp
 
 
+def path_prefix(template: str) -> str:
+    """Static part of an endpoint path, so a route can match it as a substring."""
+    return template.split("{", 1)[0]
+
+
 class FakeSession(requests.Session):
     """Records calls, serves canned responses, raises on unhandled."""
 

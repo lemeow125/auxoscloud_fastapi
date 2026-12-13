@@ -1,8 +1,10 @@
-__all__ = ["Auth", "Analytics", "Archive", "Battery", "Inverter"]
+__all__ = ["Auth", "Analytics", "Archive", "Battery", "Inverter", "Endpoint"]
 
 from datetime import datetime, timezone, tzinfo
 
 from tenacity import retry, stop_after_attempt, wait_fixed
+
+from .endpoints import Endpoint
 
 
 class Repo:
@@ -10,6 +12,12 @@ class Repo:
 
     def __init__(self, CONFIG):
         self.CONFIG = CONFIG
+
+    def _request(self, method: str, endpoint: Endpoint, path_params=None, **kwargs):
+        """Call ``endpoint`` and return the raw response."""
+        path = endpoint.format(**(path_params or {}))
+        url = f"{self.CONFIG.AUXSOL_BASE_URL}{path}"
+        return self.CONFIG.SESSION.request(method, url, **kwargs)
 
     def _unwrap(self, res) -> dict:
         """Validate the response envelope and return its parsed body."""
@@ -61,14 +69,15 @@ class Repo:
         back null even when a value has been set.
         """
         sn = self.CONFIG.AUXSOL_INVERTER_SN
-        url = f"{self.CONFIG.AUXSOL_BASE_URL}/analysis/inverterParam/queryParameterDataMeun"
         params = {
             "parameterParentId": parent_id,
             "paramType": param_type,
             "sn": sn,
         }
 
-        response = self.CONFIG.SESSION.get(url, params=params, timeout=10)
+        response = self._request(
+            "GET", Endpoint.PARAMETER_METADATA, params=params, timeout=10
+        )
         data = self._unwrap(response).get("data", {})
         for group in data.values():
             for param in group or []:

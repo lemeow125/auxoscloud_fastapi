@@ -5,10 +5,8 @@ from __future__ import annotations
 import pytest
 
 from api.auxos import AuxsolClient
+from api.auxos.repo.endpoints import Endpoint
 from tests.fakes.http import response
-
-AUTH_PATH = "/auth/login"
-METADATA_PATH = "/analysis/inverterParam/queryParameterDataMeun"
 
 
 def _param(**overrides):
@@ -31,14 +29,14 @@ def _param(**overrides):
 def _wire(http, groups):
     http.add(
         "POST",
-        AUTH_PATH,
+        Endpoint.LOGIN,
         lambda **_: response(
             {"code": "AWX-0000", "data": {"access_token": "fake-token"}}
         ),
     )
     http.add(
         "GET",
-        METADATA_PATH,
+        Endpoint.PARAMETER_METADATA,
         lambda **_: response({"code": "AWX-0000", "data": groups}),
     )
 
@@ -90,7 +88,11 @@ def test_requests_readset_template_for_configured_sn(fake_env, http):
         client.inverters.get_battery_reserve_soc()
         sn = client.CONFIG.AUXSOL_INVERTER_SN
 
-    gets = [c for c in http.calls if c.method == "GET" and METADATA_PATH in c.url]
+    gets = [
+        c
+        for c in http.calls
+        if c.method == "GET" and Endpoint.PARAMETER_METADATA in c.url
+    ]
     assert len(gets) == 1
     assert gets[0].kwargs["params"]["sn"] == sn
     assert gets[0].kwargs["params"]["paramType"] == "readset"
