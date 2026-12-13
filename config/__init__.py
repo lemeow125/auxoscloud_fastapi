@@ -11,6 +11,9 @@ from pydantic.fields import FieldInfo
 
 from .models import Config as ConfigModel
 
+# Read once at import; Config() is built per request and .env never changes.
+load_dotenv(find_dotenv())
+
 
 class Config:
     """
@@ -24,8 +27,6 @@ class Config:
         Args:
             prefix (str, optional): Prefix for environment variables. Defaults to "backend".
         """
-        load_dotenv(find_dotenv())
-
         self.prefix = prefix.upper()
 
         # Single, real path: env vars -> model validation. No test-owned fakes.

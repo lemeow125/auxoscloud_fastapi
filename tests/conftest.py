@@ -42,3 +42,13 @@ def mock_http():
     """Fake the HTTP transport via ``responses``; real ``requests`` still runs."""
     with responses.RequestsMock(assert_all_requests_are_fired=False) as mock:
         yield mock
+
+
+@pytest.fixture(autouse=True)
+def clear_token_cache():
+    """The token cache is module-global; keep tests independent."""
+    from api.auxos.repo import auth as auth_module
+
+    auth_module._TOKEN_CACHE.clear()
+    yield
+    auth_module._TOKEN_CACHE.clear()

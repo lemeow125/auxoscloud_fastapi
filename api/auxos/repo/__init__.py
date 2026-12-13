@@ -8,25 +8,52 @@ __all__ = [
     "AuxsolError",
     "AuxsolTransientError",
     "AuxsolClientError",
+    "AuxsolAuthError",
 ]
 
 from datetime import datetime, timezone, tzinfo
 
 from .endpoints import Endpoint
-from .errors import AuxsolClientError, AuxsolError, AuxsolTransientError
+from .errors import (
+    AUTH_FAILURE_CODE,
+    AuxsolAuthError,
+    AuxsolClientError,
+    AuxsolError,
+    AuxsolTransientError,
+)
 
 
 class Repo:
     """Base repo: shared mechanics for talking to the Auxsol API."""
 
-    def __init__(self, CONFIG):
+    def __init__(self, CONFIG, auth=None):
         self.CONFIG = CONFIG
+        # Auth is a Repo built without one, so it cannot recurse into itself.
+        self._auth = auth
+
+    def _url(self, endpoint: Endpoint, path_params=None) -> str:
+        path = endpoint.format(**(path_params or {}))
+        return f"{self.CONFIG.AUXSOL_BASE_URL}{path}"
+
+    def _send(self, method: str, url: str, **kwargs):
+        return self.CONFIG.SESSION.request(method, url, **kwargs)
+
+    @staticmethod
+    def _is_auth_failure(res) -> bool:
+        """The body says the token was rejected; the status is still 200."""
+        return res.status_code == 200 and AUTH_FAILURE_CODE in res.text
 
     def _request(self, method: str, endpoint: Endpoint, path_params=None, **kwargs):
-        """Call ``endpoint`` and return the raw response."""
-        path = endpoint.format(**(path_params or {}))
-        url = f"{self.CONFIG.AUXSOL_BASE_URL}{path}"
-        return self.CONFIG.SESSION.request(method, url, **kwargs)
+        """Call ``endpoint``, re-authenticating once if the token is stale."""
+        url = self._url(endpoint, path_params)
+        res = self._send(method, url, **kwargs)
+        if self._auth is None or not self._is_auth_failure(res):
+            return res
+
+        # AWX-0400 rejects the request before processing it, so resending
+        # after a re-login is safe even for a non-idempotent write.
+        self._auth.login(force=True)
+        return self._send(method, url, **kwargs)
 
     def _unwrap(self, res) -> dict:
         """Validate the response envelope and return its parsed body.
@@ -43,6 +70,8 @@ class Repo:
         if code != "AWX-0000":
             if code == "AWX-500":
                 raise AuxsolTransientError(res.text)
+            if code == AUTH_FAILURE_CODE:
+                raise AuxsolAuthError(res.text)
             raise AuxsolClientError(res.text)
         return body
 
@@ -103,4 +132,3 @@ class Repo:
                 if param.get("dataItemName") == parameter_name:
                     return param
         raise ValueError(f"Parameter '{parameter_name}' not found for inverter {sn}")
-

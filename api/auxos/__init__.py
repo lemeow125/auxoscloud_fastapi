@@ -19,10 +19,10 @@ class AuxsolClient:
         """Create connection and session"""
         self.auth = Auth(self.CONFIG)
         self.auth.login()
-        self.analytics = Analytics(self.CONFIG)
-        self.archive = Archive(self.CONFIG)
-        self.inverters = Inverter(self.CONFIG)
-        self.batteries = Battery(self.CONFIG)
+        self.analytics = Analytics(self.CONFIG, auth=self.auth)
+        self.archive = Archive(self.CONFIG, auth=self.auth)
+        self.inverters = Inverter(self.CONFIG, auth=self.auth)
+        self.batteries = Battery(self.CONFIG, auth=self.auth)
         return self
 
     def __exit__(self, exc_type, exc_aval, exc_tb):
