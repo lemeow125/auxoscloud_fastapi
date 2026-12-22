@@ -27,6 +27,27 @@ git clone <repository-url>
 cd auxoscloud_fastapi
 ```
 
+#### Enable the git pre-commit hook (optional)
+
+The repo ships a pre-commit hook in `.githooks/pre-commit` that runs `isort .` and
+`ruff format .` before every commit (and re-stages whatever they changed). Git does
+not pick it up automatically — `core.hooksPath` is local config and git will not run
+anything on clone — so opt in once per clone:
+
+```bash
+git config core.hooksPath .githooks
+```
+
+To check it is active, or turn it off again:
+
+```bash
+git config --get core.hooksPath   # prints .githooks when enabled
+git config --unset core.hooksPath # disable
+```
+
+The hook is a convenience only — CI (`.woodpecker/.lint.yml`) is what actually gates
+formatting, so a commit made without the hook is still fine.
+
 ### 2. Environment Setup
 
 Create a `.env` file in the project root with your Auxos credentials:
