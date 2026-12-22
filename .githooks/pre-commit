@@ -1,0 +1,8 @@
+#!/bin/sh
+set -e
+
+uv run isort .
+uv run ruff format .
+
+# re-stage anything the formatters changed so it lands in this commit
+git add -u

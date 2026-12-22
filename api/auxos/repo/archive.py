@@ -1,8 +1,13 @@
 import logging
 from datetime import datetime, timedelta, timezone
 
-from tenacity import (retry, retry_if_exception_type, stop_after_attempt,
-                      stop_after_delay, wait_exponential)
+from tenacity import (
+    retry,
+    retry_if_exception_type,
+    stop_after_attempt,
+    stop_after_delay,
+    wait_exponential,
+)
 
 from . import Repo
 from .endpoints import Endpoint
