@@ -1,7 +1,7 @@
 #!/bin/sh
 set -e
 
-uv run isort format .
+uv run isort check .
 uv run ruff format .
 
 # re-stage anything the formatters changed so it lands in this commit
