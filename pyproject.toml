@@ -23,3 +23,8 @@ dev = [
     "responses>=0.26.3",
     "ruff>=0.15.7",
 ]
+
+[tool.isort]
+# Match ruff format (black style) so the two stop undoing each other.
+profile = "black"
+
