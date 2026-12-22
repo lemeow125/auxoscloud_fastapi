@@ -1,15 +1,11 @@
 import logging
-from tenacity import (
-    retry,
-    retry_if_exception_type,
-    stop_after_attempt,
-    stop_after_delay,
-    wait_exponential,
-)
+
+from tenacity import (retry, retry_if_exception_type, stop_after_attempt,
+                      stop_after_delay, wait_exponential)
 
 from . import Repo
 from .endpoints import Endpoint
-from .errors import AuxsolClientError, RETRYABLE
+from .errors import RETRYABLE, AuxsolClientError
 
 logger = logging.getLogger(__name__)
 
@@ -103,4 +99,3 @@ class Auth(Repo):
         token = self._authenticate()
         _cache_set(key, token)
         self._apply_token(token)
-

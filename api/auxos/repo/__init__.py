@@ -14,13 +14,8 @@ __all__ = [
 from datetime import datetime, timezone, tzinfo
 
 from .endpoints import Endpoint
-from .errors import (
-    AUTH_FAILURE_CODE,
-    AuxsolAuthError,
-    AuxsolClientError,
-    AuxsolError,
-    AuxsolTransientError,
-)
+from .errors import (AUTH_FAILURE_CODE, AuxsolAuthError, AuxsolClientError,
+                     AuxsolError, AuxsolTransientError)
 
 
 class Repo:

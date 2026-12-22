@@ -2,13 +2,8 @@ import logging
 import uuid
 from datetime import datetime
 
-from tenacity import (
-    retry,
-    retry_if_exception_type,
-    stop_after_attempt,
-    stop_after_delay,
-    wait_exponential,
-)
+from tenacity import (retry, retry_if_exception_type, stop_after_attempt,
+                      stop_after_delay, wait_exponential)
 
 from . import Repo
 from .endpoints import Endpoint
@@ -132,4 +127,3 @@ class Inverter(Repo):
             "PUT", Endpoint.PARAMETER_SEND, json=payload, timeout=10
         )
         return self._unwrap(response)
-
